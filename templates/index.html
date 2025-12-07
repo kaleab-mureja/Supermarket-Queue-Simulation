@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supermarket Queue Simulation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-indigo-100 to-purple-100 min-h-screen flex items-center justify-center p-6">
+
+<div class="w-full max-w-2xl bg-white p-8 rounded-2xl shadow-2xl">
+    <h1 class="text-4xl font-bold text-center text-indigo-700 mb-6">Supermarket Queue Simulation</h1>
+    <p class="text-center text-gray-600 mb-8">Adjust the number of cashiers and customers to simulate a day or a week of supermarket operations.</p>
+
+    <!-- Daily Simulation Form -->
+    <form method="POST" class="mb-6">
+        <div class="mb-4">
+            <label class="block font-semibold mb-1 text-gray-700">Number of Cashiers:</label>
+            <input type="number" name="cashiers" min="1" max="10" value="{{ initial_cashiers }}" class="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        </div>
+        <div class="mb-4">
+            <label class="block font-semibold mb-1 text-gray-700">Number of Customers:</label>
+            <input type="number" name="total_customers" min="50" max="1000" value="{{ initial_customers }}" class="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 text-white p-4 rounded-lg font-bold shadow hover:bg-indigo-700 transition">Run Daily Simulation</button>
+    </form>
+
+    <!-- Weekly Simulation Form -->
+    <form method="POST" action="{{ url_for('weekly_report') }}" class="mt-4 text-center">
+        <label class="font-semibold mr-2 text-gray-700">Number of Cashiers:</label>
+        <input type="number" name="cashiers" min="1" max="10" value="{{ initial_cashiers }}" class="border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        <button type="submit" class="ml-2 bg-purple-600 text-white p-2 rounded-lg font-bold shadow hover:bg-purple-700 transition">Run Weekly Simulation</button>
+    </form>
+
+    <div class="mt-6 text-center text-gray-500 text-sm">
+        Simulation Hours: {{ sim_hours }} | Min/Max Cashiers: 1-5 | Customers: 50-200
+    </div>
+</div>
+
+</body>
+</html>
+

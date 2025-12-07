@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 p-6">
+<div class="container mx-auto">
+    <h1 class="text-3xl font-bold mb-4">Daily Report</h1>
+
+    <!-- Fancy Assumptions Box -->
+    <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 border-l-4 border-yellow-400 p-6 rounded-xl shadow-md mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
+        <div class="flex items-center mb-2 md:mb-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-500 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 20c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8z"/>
+            </svg>
+            <h2 class="font-bold text-yellow-700 text-lg">Assumptions</h2>
+        </div>
+        <ul class="list-disc list-inside text-gray-700 ml-10 md:ml-0">
+            <li>Each item takes <strong>30 seconds</strong> to be processed at the cashier.</li>
+            <li>Working hours are from <strong>8:00 AM to 8:00 PM</strong>.</li>
+        </ul>
+    </div>
+
+    <!-- Top section: boxes vertically + histogram next to them -->
+    <div class="flex flex-wrap gap-4 mb-6">
+        <!-- Summary Boxes stacked vertically -->
+        <div class="flex flex-col gap-4">
+            <div class="bg-green-100 p-4 rounded-xl shadow text-center">
+                <p class="text-gray-700 font-semibold">Total Customers Served</p>
+                <p class="text-2xl font-bold text-green-700 mt-2">{{ data.customers_served }}</p>
+            </div>
+            <div class="bg-red-100 p-4 rounded-xl shadow text-center">
+                <p class="text-gray-700 font-semibold">Total Customers Not Served</p>
+                <p class="text-2xl font-bold text-red-700 mt-2">{{ data.customers_not_served }}</p>
+            </div>
+            <div class="bg-yellow-100 p-4 rounded-xl shadow text-center">
+                <p class="text-gray-700 font-semibold">Average Wait Time</p>
+                <p class="text-2xl font-bold text-yellow-700 mt-2">{{ "%.2f"|format(data.avg_wait_min) }} min</p>
+            </div>
+            <div class="bg-blue-100 p-4 rounded-xl shadow text-center">
+                <p class="text-gray-700 font-semibold">Total Cashier Idle Time</p>
+                <p class="text-2xl font-bold text-blue-700 mt-2">{{ "%.2f"|format(data.total_idle_min) }} min</p>
+            </div>
+
+            <!-- Back to Home Button under summary boxes -->
+            <div class="mt-4 text-center">
+                <a href="{{ url_for('index') }}" class="bg-blue-600 text-white px-6 py-2 rounded font-bold hover:bg-blue-700 transition">Back to Home</a>
+            </div>
+        </div>
+
+        <!-- Histogram next to boxes -->
+        <div class="bg-white p-4 rounded-xl shadow flex-1 flex justify-center items-center">
+            <img src="data:image/png;base64,{{ data.chart_base64 }}" alt="Wait Time Distribution">
+        </div>
+    </div>
+
+    <!-- Peak Hours Info Box ABOVE the customer table -->
+    <div class="bg-purple-100 border-l-4 border-purple-400 p-6 rounded-xl shadow mb-4">
+        <h2 class="font-bold text-purple-700 text-lg mb-2">Predicted Peak Hours</h2>
+        <p class="text-gray-700">Peak time window: <strong>{{ data.peak_start }} - {{ data.peak_end }}</strong></p>
+        <p class="text-gray-700">Number of customers in this period: <strong>{{ data.peak_count }}</strong></p>
+        <div class="mt-4">
+            <img src="data:image/png;base64,{{ data.arrival_chart_base64 }}" alt="Arrivals by Hour">
+        </div>
+    </div>
+
+    <!-- Customer Table -->
+    <div class="bg-white rounded-xl shadow overflow-x-auto mb-6">
+        <table class="min-w-full table-auto">
+            <thead class="bg-gray-200">
+            <tr class="text-center">
+                <th class="px-4 py-2">ID</th>
+                <th class="px-4 py-2">Arrival</th>
+                <th class="px-4 py-2">Start Service</th>
+                <th class="px-4 py-2">End Service</th>
+                <th class="px-4 py-2">Items</th>
+                <th class="px-4 py-2">Wait Time (sec)</th>
+                <th class="px-4 py-2">Service Time (sec)</th>
+                <th class="px-4 py-2">Total Time (sec)</th>
+                <th class="px-4 py-2">Cashier</th>
+                <th class="px-4 py-2">Served</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for customer in data.customer_logs %}
+            <tr class="text-center border-b {% if not customer.served %}bg-red-100{% endif %}">
+                <td>{{ customer.id }}</td>
+                <td>{{ customer.arrival_time }}</td>
+                <td>{{ customer.start_service_time }}</td>
+                <td>{{ customer.end_service_time }}</td>
+                <td>{% if customer.served %}{{ customer.service_time // 30 }}{% else %}-{% endif %}</td>
+                <td>{{ customer.wait_time if customer.wait_time != '-' else '-' }}</td>
+                <td>{{ customer.service_time if customer.service_time != '-' else '-' }}</td>
+                <td>{{ customer.total_time if customer.total_time != '-' else '-' }}</td>
+                <td>{{ customer.cashier }}</td>
+                <td>
+                    {% if customer.served %}
+                        <span class="text-green-600 font-bold">Yes</span>
+                    {% else %}
+                        <span class="text-red-600 font-bold">No</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
+

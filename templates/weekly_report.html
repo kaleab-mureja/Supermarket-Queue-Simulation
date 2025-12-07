@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Supermarket Simulation Report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-8">
+
+<div class="max-w-6xl mx-auto bg-white p-6 rounded-xl shadow-xl">
+    <h1 class="text-3xl font-bold text-center mb-6">Weekly Supermarket Simulation Report</h1>
+
+    <!-- Assumptions Box -->
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-xl shadow-md mb-4 md:h-32">
+        <h2 class="font-bold text-yellow-700 text-lg mb-2">Assumptions</h2>
+        <ul class="list-disc list-inside text-gray-700 ml-4 text-base">
+            <li>Each item takes <strong>30 seconds</strong> at the cashier.</li>
+            <li>Working hours: <strong>8:00 AM - 8:00 PM</strong>.</li>
+        </ul>
+    </div>
+
+    <!-- Form to Update Simulation Parameters -->
+    <form method="POST" class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <div>
+            <label class="font-semibold">Number of Cashiers:</label>
+            <input type="number" name="cashiers" min="1" max="10" value="{{ cashiers }}" class="border rounded p-2 w-20">
+        </div>
+        <div>
+            <label class="font-semibold">Min Customers:</label>
+            <input type="number" name="min_customers" min="1" value="{{ min_customers }}" class="border rounded p-2 w-24">
+        </div>
+        <div>
+            <label class="font-semibold">Max Customers:</label>
+            <input type="number" name="max_customers" min="1" value="{{ max_customers }}" class="border rounded p-2 w-24">
+        </div>
+        <div>
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded font-bold">Update</button>
+        </div>
+    </form>
+
+    <!-- Top Summary Boxes -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 text-center">
+        <div class="bg-blue-100 p-4 rounded shadow">
+            <p class="font-semibold">Total Served This Week</p>
+            <p class="text-2xl font-bold text-blue-600 mt-2">{{ total_served_week }}</p>
+        </div>
+        <div class="bg-red-100 p-4 rounded shadow">
+            <p class="font-semibold">Total Not Served This Week</p>
+            <p class="text-2xl font-bold text-red-600 mt-2">{{ total_not_served_week }}</p>
+        </div>
+        <div class="bg-green-100 p-4 rounded shadow">
+            <p class="font-semibold">Average Wait Time</p>
+            <p class="text-2xl font-bold text-green-600 mt-2">{{ "%.2f"|format(avg_wait_week) }} min</p>
+        </div>
+        <div class="bg-yellow-100 p-4 rounded shadow">
+            <p class="font-semibold">Average Satisfaction</p>
+            <p class="text-2xl font-bold text-yellow-600 mt-2">{{ "%.2f"|format(avg_satisfaction_week) }}</p>
+        </div>
+    </div>
+
+    <!-- Peak Hour Box for the Week -->
+    <div class="bg-purple-50 p-6 rounded-xl shadow-md mb-6">
+        <h2 class="text-xl font-bold text-purple-700 text-center mb-4">Peak Hour per Day</h2>
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-3 text-center">
+            {% for peak in peak_hours_week %}
+            <div class="bg-purple-100 p-3 rounded shadow">
+                <p class="font-semibold">Day {{ loop.index }}</p>
+                <p class="text-purple-700">{{ peak.hour_range }}</p>
+                <p class="text-purple-900 font-bold">{{ peak.count }} Customers</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Customer Satisfaction Rules -->
+    <div class="bg-indigo-50 p-6 rounded-xl shadow-md mb-4">
+        <h2 class="font-bold text-xl text-gray-800 mb-4 text-center">Customer Satisfaction Rules</h2>
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 text-center">
+            <div class="p-3 rounded bg-green-200 font-semibold text-green-800 shadow">≤ 5 min → 5</div>
+            <div class="p-3 rounded bg-green-100 font-semibold text-green-700 shadow">≤ 15 min → 4</div>
+            <div class="p-3 rounded bg-yellow-200 font-semibold text-yellow-800 shadow">≤ 30 min → 3</div>
+            <div class="p-3 rounded bg-orange-200 font-semibold text-orange-800 shadow">≤ 60 min → 2</div>
+            <div class="p-3 rounded bg-red-200 font-semibold text-red-800 shadow">Else → 1</div>
+        </div>
+    </div>
+
+    <!-- Weekly Table -->
+    <div class="overflow-x-auto mb-6">
+        <table class="min-w-full bg-white border border-gray-200 rounded-md">
+            <thead class="bg-indigo-100">
+                <tr>
+                    <th class="py-2 px-4 border-b">Day</th>
+                    <th class="py-2 px-4 border-b">Total Customers</th>
+                    <th class="py-2 px-4 border-b">Customers Served</th>
+                    <th class="py-2 px-4 border-b">Average Wait (min)</th>
+                    <th class="py-2 px-4 border-b">Average Satisfaction</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for day in weekly_data %}
+                <tr class="text-center border-b {% if day.avg_satisfaction < 3 %}bg-red-100{% endif %}">
+                    <td class="py-2 px-4">{{ loop.index }}</td>
+                    <td class="py-2 px-4">{{ day.total_customers }}</td>
+                    <td class="py-2 px-4">{{ day.customers_served }}</td>
+                    <td class="py-2 px-4">{{ "%.2f"|format(day.avg_wait_min) }}</td>
+                    <td class="py-2 px-4">{{ "%.2f"|format(day.avg_satisfaction) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Charts at Bottom -->
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-gray-100 p-4 rounded shadow">
+            <h2 class="text-xl font-semibold text-center mb-4">Average Wait Time per Day</h2>
+            <img src="data:image/png;base64,{{ chart_avg_wait }}" alt="Average Wait Time Chart" class="mx-auto">
+        </div>
+        <div class="bg-gray-100 p-4 rounded shadow">
+            <h2 class="text-xl font-semibold text-center mb-4">Customer Satisfaction per Day</h2>
+            <img src="data:image/png;base64,{{ chart_satisfaction }}" alt="Satisfaction Chart" class="mx-auto">
+        </div>
+    </div>
+
+    <!-- Back to Home Button -->
+    <div class="mt-8 text-center">
+        <a href="{{ url_for('index') }}" class="bg-blue-600 text-white px-6 py-2 rounded font-bold hover:bg-blue-700 transition">Back to Home</a>
+    </div>
+
+</div>
+</body>
+</html>
+
