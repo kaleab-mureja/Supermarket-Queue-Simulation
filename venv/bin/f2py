@@ -1,4 +1,4 @@
-#!/home/kaleab-mureja/Documents/Projects/supermarket_simulation/venv/bin/python3
+#!/mnt/c/Users/dawit/Documents/Project/Supermarket-Queue-Simulation/venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys

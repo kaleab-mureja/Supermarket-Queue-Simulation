@@ -9,7 +9,7 @@ alias deactivate 'test $?_OLD_VIRTUAL_PATH != 0 && setenv PATH "$_OLD_VIRTUAL_PA
 # Unset irrelevant variables.
 deactivate nondestructive
 
-setenv VIRTUAL_ENV /home/kaleab-mureja/Documents/Projects/supermarket_simulation/venv
+setenv VIRTUAL_ENV /mnt/c/Users/dawit/Documents/Project/Supermarket-Queue-Simulation/venv
 
 set _OLD_VIRTUAL_PATH="$PATH"
 setenv PATH "$VIRTUAL_ENV/"bin":$PATH"
